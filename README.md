@@ -11,7 +11,7 @@
 | `assets/alley_runtime.glb` | 8,573,976（约 8.18 MB） |
 | `assets/alley_preview.glb` | 7,274,112（约 6.94 MB） |
 | `assets/collision_only.glb` | 16,552 |
-| `assets/alley_hero.glb` | 25,799,028（仍是上一档；新的 38,313,756，约 36.54 MB，随后再换） |
+| `assets/alley_hero.glb` | 38,313,756（约 36.54 MB，粉墙暮色 v2） |
 
 ## 环境
 
