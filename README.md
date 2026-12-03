@@ -4,6 +4,15 @@
 
 命名、动画、广告位与已知限制见 [docs/ASSET_NOTES.md](docs/ASSET_NOTES.md)。夜景 / 黄昏 EXR 只作 IBL，不在本仓库。
 
+当前提交的体积（默认外观是粉墙暮色 `soft_evening` v2）：
+
+| 文件 | 字节 |
+|---|---:|
+| `assets/alley_runtime.glb` | 8,573,976（约 8.18 MB） |
+| `assets/alley_preview.glb` | 7,274,112（约 6.94 MB） |
+| `assets/collision_only.glb` | 16,552 |
+| `assets/alley_hero.glb` | 25,799,028（仍是上一档；新的 38,313,756，约 36.54 MB，随后再换） |
+
 ## 环境
 
 本项目需要 **Flutter >= 3.47**。本地已准备 SDK：

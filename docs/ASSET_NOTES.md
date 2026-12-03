@@ -4,17 +4,30 @@ Commercial, interactive Flutter Scene pack. This note is the name table, animati
 
 ## 0. Files
 
-- **blend**: `source/jiangni_night_market.blend (not in this repo; ask for the full pack)` — 76.49 MB
-- **alley_hero.glb**: `assets/alley_hero.glb` — 24.60 MB
-- **alley_runtime.glb**: `assets/alley_runtime.glb` — 5.15 MB
-- **alley_preview.glb**: `assets/alley_preview.glb` — 4.42 MB
-- **collision_only.glb**: `assets/collision_only.glb` — 0.02 MB
-- **JiangniAlley_Showcase.glb**: `assets/JiangniAlley_Showcase.glb (legacy +X-forward)` — 24.60 MB
-- **JiangniAlley_KitOverview.glb**: `export/JiangniAlley_KitOverview.glb (full pack only)` — 24.44 MB
-- **ASSET_NOTES.md**: `docs/ASSET_NOTES.md`
-- **textures/**: `textures/ (full pack only)`
-- **jiangni_night.exr**: `env/jiangni_night.exr (full pack; hook as IBL, not embedded)` — 24.02 MB
-- **jiangni_dusk.exr**: `env/jiangni_dusk.exr (full pack; hook as IBL, not embedded)` — 24.02 MB
+- **blend**: `/workspace/jiangni-night-market/source/jiangni_night_market.blend` — 76.49 MB
+- **alley_hero.glb**: `/workspace/jiangni-night-market/export/hero/alley_hero.glb` — 36.54 MB  (default style: `soft_evening` v2)
+- **alley_runtime.glb**: `/workspace/jiangni-night-market/export/runtime/alley_runtime.glb` — 8.18 MB  (default style: `soft_evening` v2)
+- **alley_preview.glb**: `/workspace/jiangni-night-market/export/preview/alley_preview.glb` — 6.94 MB  (default style: `soft_evening` v2)
+- **legacy (previous default look)**: `/workspace/jiangni-night-market/export/legacy_current/`  (hero 24.60 MB, runtime 5.15 MB, preview 4.42 MB)
+- **collision_only.glb**: `/workspace/jiangni-night-market/export/collision/collision_only.glb` — 0.02 MB
+- **JiangniAlley_Showcase.glb**: `/workspace/jiangni-night-market/export/showcase/JiangniAlley_Showcase.glb` — 24.60 MB
+- **JiangniAlley_KitOverview.glb**: `/workspace/jiangni-night-market/export/JiangniAlley_KitOverview.glb` — 24.44 MB
+- **ASSET_NOTES.md**: `/workspace/jiangni-night-market/ASSET_NOTES.md`
+- **textures/**: `/workspace/jiangni-night-market/textures`
+- **jiangni_night.exr**: `/workspace/jiangni-night-market/env/jiangni_night.exr` — 24.02 MB
+- **jiangni_dusk.exr**: `/workspace/jiangni-night-market/env/jiangni_dusk.exr` — 24.02 MB
+
+## Style default (reusable palettes)
+
+The pack default is **`soft_evening`（粉墙暮色 / Soft Illustrated Evening）**. Palettes live in `source/style_palettes.json` and drive tileable `T_*` maps plus untextured / neon / emissive values. New 2 m `SM_*` modules should reuse the same material slot names (`M_Plaster`, `M_Wood`, `M_LanternPaper`, …) and meter-scale UVs — do not bake a one-off alley texture.
+
+- How to apply / expand a larger map: see `docs/STYLE_PRESETS.md`.
+- Other designed palettes kept in the JSON: `warm_lacquer`, `cool_hutong`, `ink_rain`. The pre-promotion shipping look is `current`, with textures in `textures/styles/current/` and glbs in `export/legacy_current/`.
+- Street-end closure: reusable `SM_Block_Far` (instance `End_Block_Far_00`) and optional `SM_Block_Distant` skyline masses. Move these to a new street end when the map grows.
+- Sky: `SkyDome_Dusk` + `M_SkyBackdrop` (black albedo + emissive dusk gradient). This is a mesh backdrop, **not a light**. No Light nodes are exported. Night lighting is still the runtime IBL (`env/jiangni_night.exr`). The dome is excluded from the `Alley_Root` bake-center so Spawn / POI / Bounds contract locations stay unchanged.
+- Furniture: `SM_Table_Street` uses `M_Wood` + `M_BlackMetal`; `SM_Stool` uses `M_PlasticRed` (coral enamel) + `M_Wood`.
+- v2 polish (2026-12-02): sign UVs on +Y panels were mirrored (BBQ 烧烤 looked flipped); shop signs are now horizontal readable plaques. Invented names include 夜巷烧烤、绛霓面馆、阿棠茶铺、晓风酒馆、霓虹便利. Stalls got under-awning emissive strips, steamers, and a clearer 烧烤 neon. Remaining limits: OPEN / 24H can hide under awnings; vertical neon can bloom up close.
+
 
 ## 1. Axes and origin
 
@@ -210,34 +223,32 @@ Emissive strength hierarchy (Principled Emission Strength, plus `KHR_materials_e
 | Tier | Materials | Strength |
 |---|---|---:|
 | Main signs | `M_NeonRed/Cyan/Gold/Magenta/Green`, `M_Signage` | 8–14 |
-| Ambient lamps | `M_LanternPaper`, `M_BulbWarm` | 4.5–5 |
-| Accents | `M_WindowGlow`, `M_AdPlaceholder` | 1.6–2.5 |
+| Ambient lamps | `M_LanternPaper`, `M_BulbWarm` | 1.85 / 2.15 (soft_evening; paper color must survive bloom) |
+| Accents | `M_WindowGlow`, `M_AdPlaceholder` | 1.85 / 1.6 |
 
 Prefer cutout (`M_Foliage`) over blend. Awning / banner cloth use opaque shaders with backface culling off rather than alpha blend.
 
 ## 8. Runtime budget
 
-- unique_meshes: **54**
-- unique_triangles: **9192**
-- showcase_instances_mesh: **213**
-- showcase_triangles_instanced: **43804**
-- hero_nodes: **232**
-- hero_meshes: **56**
-- hero_materials: **25**
-- hero_MB: **24.6**
-- runtime_nodes: **232**
-- runtime_meshes: **56**
-- runtime_materials: **25**
-- runtime_MB: **5.15**
+- unique_meshes: **59** (includes `SM_Block_Far`, `SM_Block_Distant`, `SkyDome_Dusk`, restyled table/stool)
+- hero_nodes: **237**
+- hero_meshes: **59**
+- hero_materials: **26** (includes `M_SkyBackdrop`)
+- hero_MB: **36.54**
+- runtime_nodes: **237**
+- runtime_meshes: **59**
+- runtime_materials: **26**
+- runtime_MB: **8.18** (under the 15–25 MB cap)
 - extensions_hero: **['KHR_materials_emissive_strength', 'KHR_animation_pointer']**
 
 The assembled unique-mesh count is intentionally light (stylized kit, instanced props). It is **well under** the 150k–300k triangle guidance; meshes were not inflated to hit that number. Repeated lanterns, stools, crates, and signs share mesh data. Material count stays under 30–50. Runtime textures are JPEG-compressed in `alley_runtime.glb`; hero keeps lossless/AUTO images. Source PNGs stay unsqueezed in `textures/`.
 
 ## 9. Environment
 
-- Night HDR (required): `env/jiangni_night.exr (full pack; hook as IBL, not embedded)`
-- Dusk HDR (optional): `env/jiangni_dusk.exr (full pack; hook as IBL, not embedded)`
-- These are procedural lat-long EXRs (authoring / IBL). The glb itself does not embed the HDR; hook it as the Flutter Scene IBL / environment. Preview renders in the `.blend` use the night EXR plus preview-only area lights (those lights are **not** exported).
+- Night HDR (required, runtime IBL): `/workspace/jiangni-night-market/env/jiangni_night.exr`
+- Dusk HDR (optional IBL): `/workspace/jiangni-night-market/env/jiangni_dusk.exr`
+- These are procedural lat-long EXRs. The glb does **not** embed the HDR and does **not** contain Light nodes. Hook the night EXR as the Flutter Scene IBL / environment. Preview renders in the `.blend` use the night EXR plus preview-only area lights (those lights are **not** exported).
+- In-glb sky closure: `SkyDome_Dusk` (`M_SkyBackdrop`, emissive dusk gradient, black albedo). Distant street ends use `SM_Block_Far` / `SM_Block_Distant`, not a one-shot painted quad.
 
 ## 10. Overlaps (z-fighting)
 
@@ -248,6 +259,8 @@ The assembled unique-mesh count is intentionally light (stylized kit, instanced 
 ## 11. Known limits
 
 - Stylized vertical slice, not a 400+ piece city kit. Shop interiors are shallow false fronts, not walk-in rooms.
+- `export/prefabs/` individual module glbs may still carry the pre-promotion textures until a full kit rebuild; the assembled hero/runtime/preview and `textures/` are `soft_evening`.
+- The dusk sky dome is a large unlit/emissive mesh, so IBL still does the lighting. v2 sky: warm peach horizon, deep indigo zenith — still not a photographic sky.
 - No character skins, no rain VFX, no baked lightmaps.
 - LOD: `alley_preview.glb` is the merchandising / far-view subset (architecture, signs, lanterns, helpers; clutter stripped). `alley_runtime.glb` is the default mobile load. There are no per-mesh LOD1/LOD2 groups inside a single file — unique + instanced cost is already mobile-light.
 - Collision is a separate `collision_only.glb` (axis-aligned blocks + `Walkable_Ground`). It is a preview, not a polished navmesh.
@@ -263,17 +276,17 @@ The assembled unique-mesh count is intentionally light (stylized kit, instanced 
 | Near-camera z-fighting / coplanar overlaps ≥ 0.01 m² | PASS | inter_count=0, largest=0.0 |
 | Normals / holes / black seams (builder-side) | PASS | Facades still use punched openings and abutting roofs from the previous fix; no flip of those meshes. |
 | Name table + interactive node table | PASS | See sections 2–3 of this document. |
-| Runtime size and triangle budget | PASS | runtime=5.15 MB (target < 15–25 MB); unique tris=9192; instanced tris=43804; materials=25 |
+| Runtime size and triangle budget | PASS | runtime=8.18 MB (target < 15–25 MB); hero=36.54 MB; materials=26; nodes=237 |
 | ≥3 loop atmosphere clips playable in a glTF viewer | PASS | hero clips=['Cloth_Awning_Loop', 'Door_N_01_Open', 'Door_N_01_Close', 'Door_S_01_Open', 'Door_S_01_Close', 'Lantern_Sway_Loop', 'Neon_Pulse_Loop']; missing=[] |
 | ≥2 door one-shots with hinge pivots | PASS | Door_S_01 / Door_N_01 origin at left jamb hinge; open is -95° inward around local Z. |
 | Ad_Slot_* / POI_* / Spawn_* / Bounds_Scene present | PASS | missing=none; also Trigger_Door_* , Nav_Walkable, POI_WindowGlow, Cam_POI_* |
-| Hero + Runtime glb + source + ASSET_NOTES.md + HDR | PASS | hero=25799028 B, runtime=5402012 B, hdr=env/jiangni_night.exr (full pack; hook as IBL, not embedded), blend=source/jiangni_night_market.blend (not in this repo; ask for the full pack) |
+| Hero + Runtime glb + source + ASSET_NOTES.md + HDR | PASS | hero=38313756 B, runtime=8573976 B, hdr=/workspace/jiangni-night-market/env/jiangni_night.exr, blend=/workspace/jiangni-night-market/source/jiangni_night_market.blend |
 | No unauthorized trademarks; placeholder brands swappable | PASS | Shop names are fictional; ad panels use M_AdPlaceholder / T_AdPlaceholder_BaseColor.png. |
 
 Rebuild:
 
 ```
-blender -b -noaudio --python source/build_pack.py
+/home/box/apps/blender-4.5.17-linux-x64/blender -b -noaudio --python source/build_pack.py
 ```
 
 Optional env vars: `JIANGNI_SKIP_RENDER=1`, `JIANGNI_SKIP_PREFABS=1`.
