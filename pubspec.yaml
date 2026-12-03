@@ -1,5 +1,5 @@
 name: flscenedemo
-description: Flutter Scene 展示 JiangniAlley Showcase GLB
+description: Flutter Scene 校验绛霓巷商业资产包（默认 alley_runtime.glb）
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -21,4 +21,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/alley_runtime.glb
+    - assets/alley_hero.glb
+    - assets/alley_preview.glb
+    - assets/collision_only.glb
     - assets/JiangniAlley_Showcase.glb
