@@ -55,7 +55,11 @@ flutter run -d chrome
 
 ## 当前实现
 
-- 默认 `Node.fromGlbAsset('assets/alley_runtime.glb')`。界面可改 Hero、预览、碰撞或旧 Showcase
+打开应用就是沙箱：程序化的红帽衫男孩站在巷口，对着镜头。左摇杆走动（推满会跑），右边可以跳、二段跳、挥手、转圈、欢呼、张望、蹲下。单指绕着看，双指拉远近。走近南门或北门会出现开门。左上角「资产校验」仍是原来的检查页。
+
+角色没有单独的绑定 glb，按概念图用图元搭：大头、黑发、粗黑框、红帽衫、手插口袋。胸口只留一块白徽章。
+
+- 默认 `Node.fromGlbAsset('assets/alley_runtime.glb')`。资产校验页可改 Hero、预览、碰撞或旧 Showcase
 - 商业包按 `Spawn_Camera_Start` 所在的一侧取景，再 `frame` 看全巷。导入根会镜像 glTF 的 Z，azimuth `0` 沿引擎 +Z，对应资产里的 −Z
 - 加载后播放 `Lantern_Sway_Loop`、`Cloth_Awning_Loop`、`Neon_Pulse_Loop`
 - 南门 / 北门按钮播放 `Door_S_01_Open` / `Close`、`Door_N_01_Open` / `Close`（1.25s，铰链在左门框，向内 −95°）

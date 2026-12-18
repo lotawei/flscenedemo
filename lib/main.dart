@@ -3,12 +3,24 @@ import 'dart:math' as math;
 // material_ui 尚未随当前 SDK 提供，继续使用 Flutter Material。
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' hide Animation;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
+
+import 'sandbox/alley_ambience.dart';
+import 'sandbox/sandbox_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const FlSceneDemoApp());
+}
+
+void _openInspector(BuildContext context) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (BuildContext context) => const ShowcasePage(),
+    ),
+  );
 }
 
 class FlSceneDemoApp extends StatelessWidget {
@@ -16,17 +28,19 @@ class FlSceneDemoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '绛霓巷',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1F6F5B),
-          brightness: Brightness.dark,
+    return ProviderScope(
+      child: MaterialApp(
+        title: '绛霓巷',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF1F6F5B),
+            brightness: Brightness.dark,
+          ),
+          useMaterial3: true,
         ),
-        useMaterial3: true,
+        home: SandboxPage(onOpenInspector: _openInspector),
       ),
-      home: const ShowcasePage(),
     );
   }
 }
@@ -35,7 +49,7 @@ class ShowcasePage extends StatefulWidget {
   const ShowcasePage({super.key});
 
   /// 商业包默认档。Hero / Preview / Collision 与旧 Showcase 只作切换。
-  static const String defaultAssetPath = 'assets/alley_runtime.glb';
+  static const String defaultAssetPath = alleyRuntimeAssetPath;
 
   @override
   State<ShowcasePage> createState() => _ShowcasePageState();
@@ -57,19 +71,9 @@ class _PackAsset {
 }
 
 class _ShowcasePageState extends State<ShowcasePage> {
-  // 灯笼 / 棚布挂在各自的宿主节点上，避免同一个 AnimationPlayer
-  // 把互不重叠的片段权重归一化到 1/N。霓虹留在 Alley_Root：
-  // 材质指针绑在门楼和铺面网格上。
-  // Neon_Pulse_Loop 写 emissiveStrength（KHR_animation_pointer），
-  // 同时写 Neon_Pulse_Driver.translation.z（0–1）。0.24.6 会导入前者；
-  // 指针被跳过时，驱动节点的 z 仍是回退标量。
   // 门片段是 1.25s 单向：Door_S_01_Open/Close、Door_N_01_Open/Close，
   // 铰链在左门框，向内 −95°。挂在门节点自己的播放器上。
-  static const List<String> _loopClipNames = <String>[
-    'Lantern_Sway_Loop',
-    'Cloth_Awning_Loop',
-    'Neon_Pulse_Loop',
-  ];
+  // 循环片段的拆播放器在 alley_ambience.dart。
   static const List<String> _doorNames = <String>['Door_S_01', 'Door_N_01'];
   static const List<_PackAsset> _packAssets = <_PackAsset>[
     _PackAsset(
@@ -218,60 +222,7 @@ class _ShowcasePageState extends State<ShowcasePage> {
   }
 
   int _executePlayLoopClips(Node model) {
-    final Node anchor = model.getChildByName('Alley_Root') ?? model;
-    int played = 0;
-    for (final String clipName in _loopClipNames) {
-      final Animation? animation = model.findAnimationByName(clipName);
-      if (animation == null || animation.channels.isEmpty) {
-        debugPrint('未找到循环片段: $clipName');
-        continue;
-      }
-      // 霓虹指针绑在第一个使用该材质的网格上（门楼、铺面）。
-      // 这些网格留在 Alley_Root 上，片段直接挂在锚点，避免把整栋铺面挪走。
-      final bool reparent = clipName != 'Neon_Pulse_Loop';
-      if (_executeBindLoopClip(anchor, animation, reparent: reparent)) {
-        played += 1;
-      }
-    }
-    return played;
-  }
-
-  bool _executeBindLoopClip(
-    Node anchor,
-    Animation animation, {
-    required bool reparent,
-  }) {
-    final Node host = reparent ? Node(name: '${animation.name}_Host') : anchor;
-    if (reparent) {
-      anchor.add(host);
-      final Set<String> movedNames = <String>{};
-      for (final channel in animation.channels) {
-        final String nodeName = channel.bindTarget.nodeName;
-        if (nodeName.isEmpty || !movedNames.add(nodeName)) {
-          continue;
-        }
-        final Node? node = anchor.getChildByName(nodeName);
-        if (node == null || node.parent != anchor) {
-          continue;
-        }
-        node.detach();
-        host.add(node);
-      }
-      if (host.children.isEmpty) {
-        host.detach();
-        debugPrint('循环片段 ${animation.name} 没有可绑定节点');
-        return false;
-      }
-    }
-    try {
-      host.createAnimationClip(animation)
-        ..loop = true
-        ..play();
-      return true;
-    } catch (error) {
-      debugPrint('播放 ${animation.name} 失败: $error');
-      return false;
-    }
+    return executePlayAlleyLoops(model);
   }
 
   void _executeToggleDoor(String doorName) {
@@ -522,6 +473,22 @@ class _ShowcasePageState extends State<ShowcasePage> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 _buildAssetButton(),
+                FilledButton(
+                  onPressed: () {
+                    final NavigatorState navigator = Navigator.of(context);
+                    if (navigator.canPop()) {
+                      navigator.pop();
+                      return;
+                    }
+                    navigator.push(
+                      MaterialPageRoute<void>(
+                        builder: (BuildContext context) =>
+                            SandboxPage(onOpenInspector: _openInspector),
+                      ),
+                    );
+                  },
+                  child: Text(Navigator.of(context).canPop() ? '返回逛巷' : '逛这条巷'),
+                ),
                 if (_hasDoorClips)
                   ..._doorNames.map(
                     (String doorName) => FilledButton.tonal(
