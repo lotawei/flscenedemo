@@ -3,6 +3,8 @@
 > 给美术 / Blender Agent 的任务输入文档。  
 > 目标：把现有静态 Showcase 巷子，改成可巡游、可互动、可换商业贴、可上架变现的场景包。  
 > 运行时引擎：**Flutter Scene**（glTF 2.0 / `.glb`，PBR + `KHR_materials_emissive_strength`）。
+>
+> 交付与已知限制见 [ASSET_NOTES.md](ASSET_NOTES.md)。本文保持为原始需求，不在这里改写验收结论。
 
 ---
 
