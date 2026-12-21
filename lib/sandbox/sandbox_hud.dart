@@ -4,6 +4,11 @@ import 'package:flutter/material.dart';
 
 import 'sandbox_providers.dart';
 
+const Color _ink = Color(0xE6141012);
+const Color _cream = Color(0xFFF7F1EA);
+const Color _red = Color(0xFFD6453A);
+const Color _blush = Color(0xFFF0C2B4);
+
 /// 单手能玩：左边摇杆，右边跳和动作，中间留给镜头。
 class SandboxHud extends StatelessWidget {
   const SandboxHud({
@@ -31,11 +36,11 @@ class SandboxHud extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
         child: Stack(
           children: [
             Align(
-              alignment: Alignment.topLeft,
+              alignment: Alignment.topCenter,
               child: _Header(
                 status: status,
                 onFaceMe: onFaceMe,
@@ -49,11 +54,14 @@ class SandboxHud extends StatelessWidget {
             ),
             Align(
               alignment: Alignment.bottomRight,
-              child: _ActionCluster(
-                status: status,
-                onJump: onJump,
-                onEmote: onEmote,
-                onToggleDoor: onToggleDoor,
+              child: SizedBox(
+                width: 228,
+                child: _ActionCluster(
+                  status: status,
+                  onJump: onJump,
+                  onEmote: onEmote,
+                  onToggleDoor: onToggleDoor,
+                ),
               ),
             ),
           ],
@@ -78,46 +86,49 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool shortScreen = MediaQuery.sizeOf(context).height < 520;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _TinyButton(label: '资产校验', onPressed: onOpenInspector),
-            const SizedBox(width: 8),
-            _TinyButton(label: '看向我', onPressed: onFaceMe),
-            const SizedBox(width: 8),
-            _TinyButton(label: '回巷口', onPressed: onRespawn),
-          ],
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: _ink,
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _TextAction(label: '资产校验', onPressed: onOpenInspector),
+                _TextAction(label: '看向我', onPressed: onFaceMe),
+                _TextAction(label: '回巷口', onPressed: onRespawn),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 8),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: const Color(0xCC140C10),
-            borderRadius: BorderRadius.circular(14),
+            color: _ink,
+            borderRadius: BorderRadius.circular(18),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   status.place,
                   style: const TextStyle(
-                    color: Color(0xFFF0C36A),
-                    fontSize: 16,
+                    color: _cream,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
                   status.action,
-                  style: const TextStyle(
-                    color: Color(0xFFF6EDE6),
-                    fontSize: 13,
-                  ),
+                  style: const TextStyle(color: _blush, fontSize: 12),
                 ),
               ],
             ),
@@ -125,24 +136,9 @@ class _Header extends StatelessWidget {
         ),
         if (status.showHint) ...[
           const SizedBox(height: 8),
-          DecoratedBox(
-            decoration: const BoxDecoration(
-              color: Color(0xCC140C10),
-              borderRadius: BorderRadius.all(Radius.circular(14)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Text(
-                MediaQuery.sizeOf(context).height < 520
-                    ? '左摇杆走动，单指绕着看。'
-                    : '他正看着你。左摇杆走进巷子，单指绕着看。\n空格跳，F 挥手，Q 转圈，E 欢呼，R 张望，C 蹲下。',
-                style: const TextStyle(
-                  color: Color(0xFFF6EDE6),
-                  fontSize: 12,
-                  height: 1.35,
-                ),
-              ),
-            ),
+          Text(
+            shortScreen ? '左摇杆走动，单指绕着看' : '他正看着你。左摇杆走进巷子，单指绕着看',
+            style: const TextStyle(color: Color(0xCCF7F1EA), fontSize: 12),
           ),
         ],
       ],
@@ -172,30 +168,50 @@ class _ActionCluster extends StatelessWidget {
       children: [
         if (status.doorId != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _TinyButton(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _DoorButton(
               label: status.doorOpen ? '把门带上' : '推开门',
               onPressed: onToggleDoor,
-              filled: true,
             ),
           ),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          alignment: WrapAlignment.end,
-          children: [
-            _EmoteChip(label: '挥手', onPressed: () => onEmote(ChibiEmote.wave)),
-            _EmoteChip(label: '转圈', onPressed: () => onEmote(ChibiEmote.spin)),
-            _EmoteChip(label: '欢呼', onPressed: () => onEmote(ChibiEmote.cheer)),
-            _EmoteChip(label: '张望', onPressed: () => onEmote(ChibiEmote.look)),
-            _EmoteChip(
-              label: crouched ? '站起' : '蹲下',
-              selected: crouched,
-              onPressed: () => onEmote(ChibiEmote.crouch),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: _ink,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              alignment: WrapAlignment.end,
+              children: [
+                _EmoteChip(
+                  label: '挥手',
+                  onPressed: () => onEmote(ChibiEmote.wave),
+                ),
+                _EmoteChip(
+                  label: '转圈',
+                  onPressed: () => onEmote(ChibiEmote.spin),
+                ),
+                _EmoteChip(
+                  label: '欢呼',
+                  onPressed: () => onEmote(ChibiEmote.cheer),
+                ),
+                _EmoteChip(
+                  label: '张望',
+                  onPressed: () => onEmote(ChibiEmote.look),
+                ),
+                _EmoteChip(
+                  label: crouched ? '站起' : '蹲下',
+                  selected: crouched,
+                  onPressed: () => onEmote(ChibiEmote.crouch),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         _JumpButton(onPressed: onJump),
       ],
     );
@@ -212,7 +228,7 @@ class _WalkJoystick extends StatefulWidget {
 }
 
 class _WalkJoystickState extends State<_WalkJoystick> {
-  static const double _radius = 58;
+  static const double _radius = 62;
   Offset _knob = Offset.zero;
 
   void _update(Offset local) {
@@ -254,18 +270,33 @@ class _WalkJoystickState extends State<_WalkJoystick> {
               height: _radius * 2,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0x66140C10),
-                border: Border.all(color: const Color(0xFFF0C36A), width: 1.4),
+                color: _ink,
+                border: Border.all(color: const Color(0x66F7F1EA), width: 1),
+              ),
+            ),
+            Container(
+              width: 78,
+              height: 78,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0x33F7F1EA)),
               ),
             ),
             Transform.translate(
               offset: _knob,
               child: Container(
-                width: 54,
-                height: 54,
+                width: 56,
+                height: 56,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Color(0xFFE23B32),
+                  color: _red,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x66D6453A),
+                      blurRadius: 12,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -287,17 +318,25 @@ class _JumpButton extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onPressed,
       child: Container(
-        width: 76,
-        height: 76,
+        width: 78,
+        height: 78,
         alignment: Alignment.center,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Color(0xFFE23B32),
+          color: _red,
+          border: Border.all(color: const Color(0x66F7F1EA), width: 2),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x55D6453A),
+              blurRadius: 16,
+              offset: Offset(0, 6),
+            ),
+          ],
         ),
         child: const Text(
           '跳',
           style: TextStyle(
-            color: Color(0xFFFFF8F4),
+            color: _cream,
             fontSize: 22,
             fontWeight: FontWeight.w700,
           ),
@@ -324,33 +363,43 @@ class _EmoteChip extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onPressed,
       child: Container(
-        constraints: const BoxConstraints(minWidth: 52, minHeight: 36),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 34),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFE23B32) : const Color(0xCC140C10),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: const Color(0xFFF0C36A)),
+          color: selected ? _red : Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
         ),
-        child: Text(
-          label,
-          style: const TextStyle(color: Color(0xFFF6EDE6), fontSize: 13),
-        ),
+        child: Text(label, style: const TextStyle(color: _cream, fontSize: 13)),
       ),
     );
   }
 }
 
-class _TinyButton extends StatelessWidget {
-  const _TinyButton({
-    required this.label,
-    required this.onPressed,
-    this.filled = false,
-  });
+class _TextAction extends StatelessWidget {
+  const _TextAction({required this.label, required this.onPressed});
 
   final String label;
   final VoidCallback onPressed;
-  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onPressed,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Text(label, style: const TextStyle(color: _cream, fontSize: 13)),
+      ),
+    );
+  }
+}
+
+class _DoorButton extends StatelessWidget {
+  const _DoorButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -358,15 +407,18 @@ class _TinyButton extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onPressed,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 36),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: filled ? const Color(0xFFE23B32) : const Color(0xCC140C10),
-          borderRadius: BorderRadius.circular(999),
+          color: _red,
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Text(
           label,
-          style: const TextStyle(color: Color(0xFFF6EDE6), fontSize: 13),
+          style: const TextStyle(
+            color: _cream,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );

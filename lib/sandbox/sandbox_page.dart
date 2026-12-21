@@ -77,10 +77,10 @@ class _SandboxPageState extends ConsumerState<SandboxPage> {
         activateOnMount: true,
       );
       _follow = FollowCameraController(
-        distance: 3.8,
-        lookHeight: 1.02,
-        yaw: 0.4,
-        pitch: 0.28,
+        distance: 3.15,
+        lookHeight: 0.92,
+        yaw: 0.35,
+        pitch: 0.16,
         minPitch: -0.08,
         maxPitch: 1.05,
         minDistance: 2.2,
@@ -425,16 +425,26 @@ class _SandboxPageState extends ConsumerState<SandboxPage> {
               const Text(
                 '绛霓巷',
                 style: TextStyle(
-                  color: Color(0xFFF6EDE6),
-                  fontSize: 28,
+                  color: Color(0xFFF7F1EA),
+                  fontSize: 30,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 4,
+                  letterSpacing: 6,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Text(
-                '灯笼还在摇$percent',
-                style: const TextStyle(color: Color(0xFFF0C36A), fontSize: 14),
+                '他在巷口等你$percent',
+                style: const TextStyle(color: Color(0xFFF0C2B4), fontSize: 14),
+              ),
+              const SizedBox(height: 18),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(
+                  value: progress <= 0 ? null : progress.clamp(0, 1).toDouble(),
+                  minHeight: 4,
+                  backgroundColor: const Color(0x33F7F1EA),
+                  color: const Color(0xFFD6453A),
+                ),
               ),
             ],
           ),
@@ -454,17 +464,32 @@ class _SandboxPageState extends ConsumerState<SandboxPage> {
             children: [
               const Text(
                 '巷子没能亮起来',
-                style: TextStyle(color: Color(0xFFF6EDE6), fontSize: 18),
+                style: TextStyle(
+                  color: Color(0xFFF7F1EA),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xCCF6EDE6)),
+                style: const TextStyle(color: Color(0xCCF7F1EA), height: 1.4),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               if (canRetry)
                 FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFD6453A),
+                    foregroundColor: const Color(0xFFF7F1EA),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                  ),
                   onPressed: () => _executeLoad(restart: true),
                   child: const Text('再试一次'),
                 ),
